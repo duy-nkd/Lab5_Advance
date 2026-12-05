@@ -1,0 +1,238 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures for a
+// React Native Note-Taking & Reminder app using Firebase Authentication
+// (Email/Password + Google Sign-In) and Cloud Firestore Standard Edition:
+//
+// Collection: users
+// Document ID: {uid} (matches Firebase Auth request.auth.uid)
+// Fields:
+//   - email: string (required, valid email format, max 254 chars) - User email address (PII)
+//   - displayName: string | null (optional, max 120 chars) - User display name
+//   - photoURL: string | null (optional, valid http(s) URL, max 2048 chars) - Profile photo URL
+//   - fcmTokens: list<string> (optional, max 20 items, each string 1..512 chars) - Device FCM push tokens (PII/sensitive)
+//   - updatedAt: timestamp (required) - Last profile update timestamp
+//
+// Access Pattern (users/{uid}):
+//   - Strictly owner-only (request.auth.uid == uid) for read, create, update, delete.
+//   - Contains PII (email, fcmTokens); no cross-user or unauthenticated reads allowed.
+//
+// Collection: notes
+// Document ID: {noteId} (auto-generated Firestore ID)
+// Fields:
+//   - userId: string (required, immutable after creation, must equal request.auth.uid, 1..128 chars) - Owner UID
+//   - title: string (required, 1..200 chars) - Note title
+//   - content: string (required, 0..10000 chars) - Note body content
+//   - reminderTime: timestamp | null (required; must be timestamp when reminderStatus is 'scheduled' or 'snoozed') - Scheduled reminder time
+//   - reminderSent: bool (required) - Whether push reminder notification has been sent
+//   - reminderStatus: string (required, enum: 'none' | 'scheduled' | 'sent' | 'snoozed' | 'dismissed') - Reminder lifecycle state
+//   - createdAt: timestamp (required, immutable after creation) - Note creation timestamp
+//   - updatedAt: timestamp (required) - Last modification timestamp
+//
+// Access Pattern (notes/{noteId}):
+//   - Owner-only (resource.data.userId == request.auth.uid) for read (get/list), update, delete.
+//   - Client queries MUST filter by `where('userId', '==', auth.uid)` (e.g., ordered by `updatedAt DESC` or `reminderTime ASC`).
+//   - Firebase Cloud Functions query due reminders and update `reminderSent`/`reminderStatus` using the Admin SDK (which bypasses rules).
+//
+// Note on Timestamps:
+//   - `createdAt` and `updatedAt` validate strict `timestamp` type (rather than `== request.time`)
+//     to remain compatible with React Native offline persistence and client-generated timestamps.
+//     If your app exclusively uses `serverTimestamp()`, you may further harden writes with `== request.time`.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user matches the given UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user owns an existing document via its `userId` field
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
+    // Verify `userId` on create matches the authenticated user's UID
+    function uidUnchanged() {
+      return 'userId' in request.resource.data &&
+        request.resource.data.userId == request.auth.uid;
+    }
+
+    // Verify `userId` is not modified on update
+    function uidNotModified() {
+      return 'userId' in request.resource.data &&
+        request.resource.data.userId == resource.data.userId;
+    }
+
+    // Validate that all required fields exist in the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the incoming document contains ONLY allowed fields (no schema pollution)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate email format and RFC 5321 max length (254 chars)
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate HTTP/HTTPS URL format and length (prevents javascript:/data: URIs and DoS)
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 2048 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate a single FCM device registration token
+    function isValidFcmToken(token) {
+      return token is string && token.size() >= 1 && token.size() <= 512;
+    }
+
+    // Helper for deep array inspection of FCM token at index `idx`
+    function isValidFcmTokenAt(tokens, idx) {
+      return tokens.size() <= idx || isValidFcmToken(tokens[idx]);
+    }
+
+    // Deep array validation for `fcmTokens` (list of up to 20 bounded non-empty strings)
+    function isValidFcmTokenList(tokens) {
+      return tokens is list &&
+        tokens.size() <= 20 &&
+        isValidFcmTokenAt(tokens, 0) &&
+        isValidFcmTokenAt(tokens, 1) &&
+        isValidFcmTokenAt(tokens, 2) &&
+        isValidFcmTokenAt(tokens, 3) &&
+        isValidFcmTokenAt(tokens, 4) &&
+        isValidFcmTokenAt(tokens, 5) &&
+        isValidFcmTokenAt(tokens, 6) &&
+        isValidFcmTokenAt(tokens, 7) &&
+        isValidFcmTokenAt(tokens, 8) &&
+        isValidFcmTokenAt(tokens, 9) &&
+        isValidFcmTokenAt(tokens, 10) &&
+        isValidFcmTokenAt(tokens, 11) &&
+        isValidFcmTokenAt(tokens, 12) &&
+        isValidFcmTokenAt(tokens, 13) &&
+        isValidFcmTokenAt(tokens, 14) &&
+        isValidFcmTokenAt(tokens, 15) &&
+        isValidFcmTokenAt(tokens, 16) &&
+        isValidFcmTokenAt(tokens, 17) &&
+        isValidFcmTokenAt(tokens, 18) &&
+        isValidFcmTokenAt(tokens, 19);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    // Validate `users/{uid}` document schema, types, and resource limits
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['email', 'displayName', 'photoURL', 'fcmTokens', 'updatedAt']) &&
+        hasRequiredFields(['email', 'updatedAt']) &&
+        isValidEmail(data.email) &&
+        (!('displayName' in data) ||
+          data.displayName == null ||
+          (data.displayName is string && data.displayName.size() <= 120)) &&
+        (!('photoURL' in data) ||
+          data.photoURL == null ||
+          isValidUrl(data.photoURL)) &&
+        (!('fcmTokens' in data) ||
+          isValidFcmTokenList(data.fcmTokens)) &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validate `notes/{noteId}` document schema, types, enum values, and resource limits
+    function isValidNote(data) {
+      let validReminderStatuses = ['none', 'scheduled', 'sent', 'snoozed', 'dismissed'];
+      return hasOnlyAllowedFields([
+          'userId',
+          'title',
+          'content',
+          'reminderTime',
+          'reminderSent',
+          'reminderStatus',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'userId',
+          'title',
+          'content',
+          'reminderTime',
+          'reminderSent',
+          'reminderStatus',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 200 &&
+        data.content is string &&
+        data.content.size() <= 10000 &&
+        (data.reminderTime == null || data.reminderTime is timestamp) &&
+        data.reminderSent is bool &&
+        data.reminderStatus is string &&
+        data.reminderStatus in validReminderStatuses &&
+        (!(data.reminderStatus in ['scheduled', 'snoozed']) || data.reminderTime is timestamp) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User profile documents (contains PII: email, fcmTokens)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if isOwner(uid) && isValidUser(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // Personal notes & reminders documents
+    match /notes/{noteId} {
+      allow read: if isDocOwner();
+      allow create: if isAuthenticated() &&
+        uidUnchanged() &&
+        isValidNote(request.resource.data);
+      allow update: if isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['userId', 'createdAt']) &&
+        isValidNote(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    // Default deny for all other paths and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

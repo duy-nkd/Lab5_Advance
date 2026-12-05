@@ -1,0 +1,180 @@
+{
+  "project_info": {
+    "project_number": "499400168515",
+    "firebase_url": "https://test-cb582-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "test-cb582",
+    "storage_bucket": "test-cb582.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:499400168515:android:9a7e88f64aefcf551070f6",
+        "android_client_info": {
+          "package_name": "com.firebasefacebooklab"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "499400168515-rlnbfog03qiuh4e6q5if0i8b0doo6dkn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firebasefacebooklab",
+            "certificate_hash": "4bed088e1942e841ce430e19ff62ef6cd1665cc9"
+          }
+        },
+        {
+          "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgdHSejD0tTj1mdLM1AZ57zyJ5-jM2KLk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:499400168515:android:02ef974399a8d79a1070f6",
+        "android_client_info": {
+          "package_name": "com.firebasegooglelab"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "499400168515-idoboa9vkasqdlee3ljg6euunjeftqvm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firebasegooglelab",
+            "certificate_hash": "4bed088e1942e841ce430e19ff62ef6cd1665cc9"
+          }
+        },
+        {
+          "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgdHSejD0tTj1mdLM1AZ57zyJ5-jM2KLk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:499400168515:android:3f130cf0fd0007631070f6",
+        "android_client_info": {
+          "package_name": "com.notesapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgdHSejD0tTj1mdLM1AZ57zyJ5-jM2KLk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:499400168515:android:e087c292e269902d1070f6",
+        "android_client_info": {
+          "package_name": "com.studenttaskslab"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgdHSejD0tTj1mdLM1AZ57zyJ5-jM2KLk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:499400168515:android:0db13a4512c8e9121070f6",
+        "android_client_info": {
+          "package_name": "com.takingnoteapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "499400168515-fj9pog8iarl1f58qqf3l771p2395c1dq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.takingnoteapp",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgdHSejD0tTj1mdLM1AZ57zyJ5-jM2KLk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "499400168515-s5mvgl31rh7ipjck7b0mt7ri1d0hpgag.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
